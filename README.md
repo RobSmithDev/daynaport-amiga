@@ -46,6 +46,9 @@ The driver needs to be copied to the `DEVS:Networks` folder and then setup your 
 #### Notes
 If you find your data transfer is *very* slow, like less than 5K/s then check you've turned the debug log off within your BlueSCSI or ZuluSCSI configuration!
 
+### Installer script
+`Install` (with its icon `Install.info`) is an Amiga Installer script (Installer 43.3 or newer, which comes with AmigaOS 3.1 and later). Put it in the extracted release archive next to `scsidayna.device` and double-click it. It copies the driver to `DEVS:Networks/scsidayna.device`, asks for the settings below and writes `ENVARC:scsidayna.prefs` (and `ENV:`), and writes the Roadshow interface file `DEVS:NetInterfaces/scsidayna` (DHCP, static IP or ZeroConf; with a static IP also `DEVS:Internet/Routes` and `name_resolution`). Existing files are kept unless you choose to replace them, and a replaced file is saved as `.bak` first.
+
 ### Config File (IMPORTANT)
 `scsidayna.prefs` contains an example config file for the device. This needs to be copied to `ENVARC:` on the Amiga and rebooted. 
 **If you change this file, they will not be picked up until restart or you copy it to ENV:**
