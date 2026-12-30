@@ -4,7 +4,7 @@
 ; on 2.04/3.0 copy it to C: first) and Kickstart 2.04+ (V37).
 ;
 ; Goes in the release archive next to scsidayna.device and
-; scsidayna.prefs. Written for driver release 1.5 (one scsidayna.device
+; scsidayna.prefs. Written for driver release 1.9 (one scsidayna.device
 ; for every CPU); an archive that also has scsidayna020.device gets a
 ; CPU question. Double-click the Install icon in the extracted folder,
 ; or run:  Installer Install
@@ -34,7 +34,7 @@
 
 ; -------------------------------------------------------
 ; Device file selection
-; The 1.5 release ships one scsidayna.device for every CPU; builds with a
+; The 1.9 release ships one scsidayna.device for every CPU; builds with a
 ; separate 68020 driver (scsidayna020.device) get the CPU question.
 ; -------------------------------------------------------
 (set have_000 (exists "scsidayna.device"))
@@ -78,7 +78,7 @@
     )
 )
 
-(message "Firmware: the readme of driver release 1.5 lists\n"
+(message "Firmware: the readme of driver release 1.9 lists\n"
          "BlueSCSI v2026.03.01 or later and\n"
          "ZuluSCSI v2026.03.22 or later.\n\n"
          "If the adapter's firmware is older, see the\n"
