@@ -22,8 +22,8 @@
 # 
 ###############################################################################
 DEVICEVERSION=1
-DEVICEREVISION=5
-DEVICEDATE=2026-03-09
+DEVICEREVISION=9
+DEVICEDATE=2026-12-30
 
 ###############################################################################
 # Devices to build (1 or 2, keep DEVICEID2 empty if only one build is desired)

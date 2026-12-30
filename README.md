@@ -1,42 +1,11 @@
 # Amiga DaynaPORT Driver for BlueSCSI V2 and ZuluSCSI
-Created by RobSmithDev
-
-## About this fork
-
-This is a fork of [RobSmithDev/daynaport-amiga](https://github.com/RobSmithDev/daynaport-amiga)
-(the driver is Rob Smith's; see the credits below). It carries a few fixes and one feature that are
-not in the original yet. Releases of the fork are on this repository's Releases page; the file is
-`scsidayna.device`, copied to `DEVS:Networks/`, with the same `scsidayna.prefs` as the original plus
-one optional key. The fork has been running on an Amiga 500 (GVP A530, BlueSCSI v2) and an Amiga 1200
-(DataFlyer SCSI+, ZuluSCSI) for months; it is built for the 68000 and runs on every CPU.
-
-- **1.9** (2026-10-24): the `daynawifi` Shell tool (below): the adapter's Wi-Fi status, a forced
-  re-join for an adapter that still says "connected" after the router dropped it, and a scan.
-  `InstallDayna` copies it to `C:`. The driver itself is unchanged.
-- **1.8** (2026-10-22): after a TCP/IP stack cycled the unit `S2_OFFLINE` then `S2_ONLINE` to reset it
-  (PrismNet does that when a write stalls), the driver refused every read and write "out of service"
-  until the device was closed and reopened; the network was dead for good. The packet task now
-  republishes its state on every pass and raises `S2EVENT_ONLINE` when the gates reopen that way.
-- **1.7** (2026-10-19): `S2_ADDMULTICASTADDRESS` sent the wrong transfer length to the adapter
-  (asked for 1536 bytes), which some SCSI drivers reported as an "unexpected status" requester.
-  Sent upstream as [pull request 18](https://github.com/RobSmithDev/daynaport-amiga/pull/18).
-- **1.6** (2026-10-19): multicast. `S2_ADDMULTICASTADDRESS` / `S2_DELMULTICASTADDRESS` /
-  `S2_MULTICAST` are implemented and, with `MULTICAST=1` in `scsidayna.prefs`, the groups are given
-  to the adapter, so mDNS names (`amiga.local`) resolve. Without the key the driver behaves as before.
-- **2026-08**: crashes and races on shutdown fixed: `S2_OFFLINE` terminates every pending request
-  before it returns (a stack could free its buffers while requests were still queued), the flush walked
-  a list it was modifying, `AbortIO` searched the wrong lists, `CloseDevice` leaked its port and buffer
-  management, the batch send wrote a word to an odd address (an address error on a 68000), the WiFi
-  key no longer appears in the debug log, and a few more (see the commit history).
-
-Original README follows.
-
-
 This is an implementation of a SANA-II driver for the Amiga, which allows you to use either a PicoW enabled BlueSCSI V2, or various WiFi equipped ZuluSCSI models to give internet access to the machine!
-
 This code was originally based on the MNT ZZ9000Net driver by Lukas F. Hartmann (which is based on work by Henryk Richter) and also borrows a little from the PlipBox device driver, which has several contributors.
 
-### NEW Setup Information
+This code contains various patches from [lainejones/daynaport-amiga](https://github.com/lainejones/daynaport-amiga) including 
+  daynawifi shell tool, bug with `S2_OFFLINE`/`S2_ONLINE`, `S2_ADDMULTICASTADDRESS`, `S2_MULTICAST` and a a race condition crash on shutdown.  See notes at the bottom.
+
+### Setup Information
 This will work with the older firmware, (BlueSCSI v2024.10.26, ZuluSCSI v2024.03.07)
 **however** To use the new BATCH transfer speed for increased speed:
 - Create or rename your NE4 file to AM4 - "AM" is for "Amiga"
@@ -127,8 +96,7 @@ A small note about task priority.
 - With the new driver, leave this at zero as it performs better!
 - With the original driver, left at 0 the device will function perfectly fine, however the throughput of data is somewhat all over the place. For stable throughput, then set this to '1', but also expect this will possibly slow down some of the other applications running on your system.
 
-## daynawifi (fork, 1.9+)
-
+## daynawifi shell tool
 A Shell tool for the adapter's Wi-Fi, built from the driver's own `scsiwifi.c`:
 
 ```
@@ -151,3 +119,23 @@ only a power cycle helped.
 
 Build: `vc +aos68k -O2 -+ -sc -cpu=68000 -Indk-fix -I<NDK include> -I. -o daynawifi daynawifi.c scsiwifi.c -lamiga`
 (or `make daynawifi` with the WSL setup in build-wsl.sh).
+
+
+# Release notes from [lainejones/daynaport-amiga](https://github.com/lainejones/daynaport-amiga) 
+- **1.9** (2026-10-24): the `daynawifi` Shell tool (below): the adapter's Wi-Fi status, a forced
+  re-join for an adapter that still says "connected" after the router dropped it, and a scan.
+  `InstallDayna` copies it to `C:`. The driver itself is unchanged.
+- **1.8** (2026-10-22): after a TCP/IP stack cycled the unit `S2_OFFLINE` then `S2_ONLINE` to reset it
+  (PrismNet does that when a write stalls), the driver refused every read and write "out of service"
+  until the device was closed and reopened; the network was dead for good. The packet task now
+  republishes its state on every pass and raises `S2EVENT_ONLINE` when the gates reopen that way.
+- **1.7** (2026-10-19): `S2_ADDMULTICASTADDRESS` sent the wrong transfer length to the adapter
+  (asked for 1536 bytes), which some SCSI drivers reported as an "unexpected status" requester.  
+- **1.6** (2026-10-19): multicast. `S2_ADDMULTICASTADDRESS` / `S2_DELMULTICASTADDRESS` /
+  `S2_MULTICAST` are implemented and, with `MULTICAST=1` in `scsidayna.prefs`, the groups are given
+  to the adapter, so mDNS names (`amiga.local`) resolve. Without the key the driver behaves as before.
+- **2026-08**: crashes and races on shutdown fixed: `S2_OFFLINE` terminates every pending request
+  before it returns (a stack could free its buffers while requests were still queued), the flush walked
+  a list it was modifying, `AbortIO` searched the wrong lists, `CloseDevice` leaked its port and buffer
+  management, the batch send wrote a word to an odd address (an address error on a 68000), the WiFi
+  key no longer appears in the debug log, and a few more (see the commit history).
